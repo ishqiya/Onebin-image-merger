@@ -1,0 +1,62 @@
+# OneBin – Simple Image Merger Tool
+
+## Overview
+This lightweight tool merges multiple binary image files into a single flat binary output file. It is not flash-type dependent and does not apply ECC, chunking, or loader logic. It simply appends binary data to specified memory offsets, filling gaps with `0xFF`.
+
+---
+
+## Features
+- Merge multiple binary files at specified memory addresses.
+- Automatically fills gaps between files with `0xFF`.
+- Outputs a raw binary image, ready for flashing.
+- No ECC, loader, or chunk logic involved.
+- Flash-type agnostic (works for NAND, NOR, etc., if raw format is acceptable).
+- At runtime, the tool will prompt:
+
+   "Do you want to merge from address 0x0 instead of the first provided address? (y/n):"
+
+    If y: It will start writing from 0x0 and pad with 0xFF until the first file's address.
+
+    If n: It will start merging from the first file’s specified address directly (no 0x0 padding).
+
+---
+
+## Command Usage
+
+bash
+./onebin -f <input_file1> <address1> -f <input_file2> <address2> ... -o <output_file>
+
+f <file> <address>: Add a file to be merged at the specified address.
+
+-o <output_file>: Specify output merged file name (required).
+
+## Example
+
+./onebin -f kernel.bin 0x00100000 -f rootfs.bin 0x00400000 -o final_image.bin
+
+This will:
+
+    Place kernel.bin at 0x100000
+
+    Place rootfs.bin at 0x400000
+
+    Fill all gaps with 0xFF padding.
+
+## Important Notes
+
+Input addresses must be unique (no overlaps).
+
+Files will be merged in ascending address order.
+
+Gaps between files are filled with 0xFF to maintain alignment.
+
+If the output file already exists, it will be overwritten.
+
+This tool does not add headers, ECC, or flash-specific metadata.
+
+
+
+
+
+
+
